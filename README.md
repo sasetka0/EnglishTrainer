@@ -18,10 +18,14 @@ Program zostanie napisany obiektowo w języku C++ i będzie korzystał z lokalne
 
 ### Nauka słownictwa
 
-- Nauka za pomocą fiszek w obu kierunkach (PL–EN i EN–PL).
-- Samodzielne wpisywanie tłumaczeń i sprawdzanie ich poprawności.
-- Podział słownictwa na kategorie tematyczne.
-- Możliwość wyboru kategorii do nauki.
+Nauka słownictwa będzie odbywała się za pomocą fiszek polsko-angielskich oraz angielsko-polskich, podzielonych na kategorie tematyczne. Użytkownik będzie miał możliwość wyboru kategorii oraz kierunku tłumaczenia.
+
+Dostępne będą dwa tryby nauki:
+
+- Tryb klasyczny – użytkownik odsłania tłumaczenie słówka, a następnie sam ocenia, czy znał odpowiedź.
+- Tryb wpisywania – użytkownik samodzielnie wpisuje tłumaczenie, a program porównuje je z poprawnymi wariantami odpowiedzi zapisanymi w bazie danych.
+
+Program nie będzie sprawdzał tłumaczeń całych zdań ani samodzielnie rozpoznawał synonimów. Użytkownik będzie mógł dodawać własne fiszki oraz określać akceptowane tłumaczenia.
 
 ### Ćwiczenia językowe
 
@@ -55,9 +59,9 @@ Po udzieleniu odpowiedzi użytkownik będzie mógł sprawdzić jej poprawność 
 
 ## 3. Komunikacja z użytkownikiem
 
-W podstawowej wersji program będzie działał w terminalu. Użytkownik będzie wybierał odpowiednie opcje z menu oraz wpisywał odpowiedzi za pomocą klawiatury.
+W podstawowej wersji program będzie działał w terminalu. Użytkownik będzie wybierał odpowiednie opcje z menu oraz wpisywał odpowiedzi i pozostałe dane za pomocą klawiatury.
 
-Przewidywane menu główne:
+### Przewidywane menu główne
 
 1. Nauka słownictwa.
 2. Ćwiczenia językowe.
@@ -68,9 +72,67 @@ Przewidywane menu główne:
 7. Pomoc.
 8. Zakończenie programu.
 
-Instrukcja obsługi będzie dostępna z poziomu menu oraz po uruchomieniu programu z argumentem `-help`.
+### Działanie poszczególnych opcji
 
-Program będzie również sprawdzał poprawność wprowadzanych danych i wyświetlał odpowiednie komunikaty w przypadku błędów.
+**1. Nauka słownictwa**
+
+Podmenu:
+- Fiszki klasyczne.
+- Fiszki z wpisywaniem odpowiedzi.
+
+Po wybraniu trybu program zapyta użytkownika o kategorię tematyczną oraz kierunek tłumaczenia (PL–EN lub EN–PL), a następnie rozpocznie sesję nauki.
+
+**2. Ćwiczenia językowe**
+
+Podmenu:
+- ABCD.
+- Open Cloze.
+- Word Formation.
+
+Po wybraniu rodzaju ćwiczeń program zapyta o kategorię tematyczną i rozpocznie wyświetlanie zadań.
+
+**3. Losowy test**
+
+Program zapyta użytkownika kolejno o:
+
+- Rodzaj zadań (jeden wybrany lub wszystkie).
+- Kategorię tematyczną (jedną wybraną lub wszystkie).
+- Liczbę pytań.
+
+Na podstawie podanych informacji program wylosuje zadania z bazy danych. W przypadku słownictwa wykorzystany zostanie tryb wpisywania tłumaczenia. Wynik testu i poprawne odpowiedzi zostaną wyświetlone po jego zakończeniu.
+
+**4. Powtórka błędnie rozwiązanych zadań**
+
+Program pobierze zadania, w których ostatnia odpowiedź użytkownika była niepoprawna, i umożliwi ich ponowne rozwiązanie.
+
+**5. Zarządzanie materiałami**
+
+Podmenu:
+- Dodawanie fiszek.
+- Dodawanie ćwiczeń językowych.
+- Import materiałów z pliku.
+
+W przypadku dodawania materiałów program poprosi o wprowadzenie danych potrzebnych do utworzenia danego zadania, a w przypadku importu o podanie ścieżki do pliku.
+
+**6. Statystyki**
+
+Podmenu:
+- Statystyki ogólne.
+- Statystyki według kategorii.
+
+**7. Pomoc**
+
+Wyświetlenie krótkiej instrukcji obsługi programu.
+
+**8. Zakończenie programu**
+
+Zamknięcie aplikacji.
+
+Po zakończeniu korzystania z danej funkcji użytkownik będzie mógł wrócić do menu głównego.
+
+Instrukcja obsługi będzie dostępna również po uruchomieniu programu z argumentem `-help`.
+
+Program będzie sprawdzał poprawność wprowadzanych danych i wyświetlał odpowiednie komunikaty w przypadku błędów.
 
 ## 4. Przewidywana struktura klas
 
@@ -80,11 +142,23 @@ Program będzie również sprawdzał poprawność wprowadzanych danych i wyświe
 | `Vocabulary` | Klasa pochodna odpowiedzialna za fiszki i sprawdzanie tłumaczeń. |
 | `MultipleChoice` | Klasa pochodna obsługująca zadania ABCD. |
 | `GapExercise` | Klasa pochodna obsługująca uzupełnianie luk i słowotwórstwo. |
-| `ExerciseBank` | Zarządzanie zadaniami, ich filtrowanie i losowanie. |
+| `ExerciseBank` | Zarządzanie zadaniami, tworzenie obiektów ćwiczeń, filtrowanie, losowanie oraz przygotowywanie zapytań SQL dotyczących materiałów. |
 | `LearningSession` | Obsługa przebiegu nauki, testów i powtórek. |
-| `Progress` | Zapisywanie wyników i obliczanie statystyk. |
-| `DatabaseManager` | Komunikacja z bazą danych SQLite. |
+| `Progress` | Rejestrowanie wyników, obliczanie statystyk, identyfikowanie błędnie rozwiązanych zadań oraz przygotowywanie zapytań SQL dotyczących wyników. |
+| `DatabaseManager` | Techniczna obsługa bazy danych SQLite, otwieranie i zamykanie połączenia, wykonywanie zapytań SQL oraz zwracanie ich wyników. |
 | `FileManager` | Import materiałów z plików. |
+
+### Współpraca klas
+
+Klasy `Vocabulary`, `MultipleChoice` oraz `GapExercise` będą dziedziczyły po abstrakcyjnej klasie `Exercise`, dzięki czemu możliwe będzie przechowywanie i obsługiwanie różnych rodzajów ćwiczeń w jednym kontenerze.
+
+Klasa `DatabaseManager` będzie odpowiadała jedynie za techniczną obsługę bazy danych oraz wykonywanie zapytań SQL. Za przygotowywanie konkretnych zapytań będą odpowiadały klasy `ExerciseBank` i `Progress`, każda w zakresie swoich funkcjonalności.
+
+Klasy reprezentujące poszczególne ćwiczenia nie będą bezpośrednio komunikowały się z bazą danych. Potrzebne dane będą przekazywane im podczas tworzenia obiektów przez `ExerciseBank`.
+
+Klasa `LearningSession` będzie korzystała z `ExerciseBank` w celu pobierania zadań oraz z `Progress` w celu rejestrowania wyników.
+
+Podczas importowania materiałów `FileManager` będzie odpowiadał za odczyt danych z pliku, które następnie zostaną przekazane do `ExerciseBank` w celu zapisania ich w bazie danych.
 
 W projekcie planuję wykorzystać m.in. enkapsulację, dziedziczenie, polimorfizm, klasy abstrakcyjne oraz inteligentne wskaźniki.
 
